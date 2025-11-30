@@ -1,9 +1,10 @@
-import logo from './logo.svg';
 import './App.css';
+import Crowdfund from './components/Crowdfund';
 
 function App() {
   return (
     <div className="App">
+      <Crowdfund />
     </div>
   );
 }

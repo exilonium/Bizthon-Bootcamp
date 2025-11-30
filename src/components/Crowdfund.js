@@ -8,14 +8,17 @@ function Crowdfund() {
   const [signer, setSigner] = useState(null);
   const [signer2, setSigner2] = useState(null);
   const [contract, setContract] = useState(null);
-  const [contract2, setContract2] = useState(null) 
-  const [yourBalance, setYourBalance] = useState(null)
+  const [contract2, setContract2] = useState(null);
+  const [yourBalance, setYourBalance] = useState(null);
+  const [primaccount, setPrimaccount] = useState(null);
+  const [amount, setAmount] = useState();
 
-
-  const contractAddress = "0x5D6A7dd379D2b0015CCEE863AB9FeCf8911713C1";
+  const contractAddress = "0x6168545f87dbf05dc2bd381c69d29b8ace36a7d7";
 
   async function main() {
-    const accounts = await window.ethereum.request({method: "eth_requestAccounts"})
+    const accounts = await window.ethereum.request({
+      method: "eth_requestAccounts",
+    });
     console.log(accounts);
     const provider1 = new ethers.BrowserProvider(window.ethereum);
     console.log(provider1);
@@ -159,12 +162,21 @@ function Crowdfund() {
 
     const signer1 = await provider1.getSigner(accounts[0]);
     const signer2 = await provider1.getSigner(accounts[1]);
+    setPrimaccount(accounts[0]);
     setSigner2(signer2);
-    console.log("sdsdsdsd",signer2)
+    console.log("sdsdsdsd", signer2);
     setSigner(signer1);
-    const crowdFundContract = new ethers.Contract(contractAddress, abi, signer1);
-    const crowdFundContrac2 = new ethers.Contract(contractAddress, abi, signer2);
-    setContract2(crowdFundContrac2)
+    const crowdFundContract = new ethers.Contract(
+      contractAddress,
+      abi,
+      signer1,
+    );
+    const crowdFundContrac2 = new ethers.Contract(
+      contractAddress,
+      abi,
+      signer2,
+    );
+    setContract2(crowdFundContrac2);
     setContract(crowdFundContract);
   }
 
@@ -175,34 +187,96 @@ function Crowdfund() {
   }
 
   async function handleYourBalance() {
-    const yourFunds = await contract.checkYourFunds("0x457124f461616c514EFd2A182526e630B4bE3c4b");
-    setYourBalance(yourFunds)
+    const yourFunds = await contract.checkYourFunds(provider.getAddress());
+    setYourBalance(yourFunds);
     console.log(yourFunds);
   }
 
-  async function handleSetFund(){
-    const txn = await contract2.setFund({value: ethers.parseUnits("0.00001", 18)})
-    await txn.wait()
-    console.log(txn)
+  async function handleSetFund() {
+    const txn = await contract2.setFund({
+      value: ethers.parseUnits(amount),
+    });
+    await txn.wait();
+    console.log(txn);
   }
 
   async function withdrawAll() {
     const txn = await contract2.withdrawlAll();
-    await txn.wait()
-    console.log(txn)
+    await txn.wait();
+    console.log(txn);
   }
 
-
-
+  function shortAddress(addr) {
+    if (!addr) return "";
+    return addr.slice(0, 6) + "..." + addr.slice(-4);
+  }
   return (
     <>
-    <button onClick={main}>Connect Wallet</button>
-      <button onClick={handleBalanceCheck}>Get Balance</button>
-      <button onClick={handleYourBalance}>Get Your Balance</button>
-      <button onClick={handleSetFund}>Donate the crowdFund</button>
-      <button onClick={withdrawAll}>withdrawAll</button>
-      <h1>Total Balance{balance}</h1>
-      <h1>Total Balance{yourBalance}</h1>
+      <nav className="navbar bg-dark navbar-dark px-3">
+        <span className="navbar-brand mx-auto fs-4">CrowdFund DApp</span>
+      </nav>
+
+      <div
+        className="position-absolute top-50 start-50 translate-middle w-100 px-3"
+        style={{ maxWidth: "420px" }}
+      >
+        <div className="card shadow-lg rounded-4 border-0">
+          <div className="card-body p-4 d-flex flex-column gap-3">
+            <h3 className="text-center mb-2">Wallet Dashboard</h3>
+
+            <button className="btn btn-primary" onClick={main}>
+              {primaccount ? shortAddress(primaccount) : "Connect Wallet"}
+            </button>
+
+            <div className="d-flex gap-2">
+              <button
+                className="btn btn-success w-50"
+                onClick={handleBalanceCheck}
+              >
+                Get Balance
+              </button>
+              <button
+                className="btn btn-success w-50"
+                onClick={handleYourBalance}
+              >
+                Your Balance
+              </button>
+            </div>
+
+            <div>
+              <label className="form-label mb-1 fw-semibold">
+                Donate Amount
+              </label>
+              <div className="input-group">
+                <span className="input-group-text">INR</span>
+                <input
+                  className="form-control"
+                  type="text"
+                  placeholder="Enter amount"
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+                <span className="input-group-text">.00</span>
+              </div>
+            </div>
+
+            <button className="btn btn-outline-danger" onClick={handleSetFund}>
+              Donate to CrowdFund
+            </button>
+
+            <button className="btn btn-outline-danger" onClick={withdrawAll}>
+              Withdraw All
+            </button>
+
+            <div className="bg-light rounded-3 p-3 mt-3 text-center">
+              <h5 className="mb-1">Total Balance</h5>
+              <h3 className="text-primary">{balance}</h3>
+              <hr />
+              <h5 className="mb-1">Your Balance</h5>
+              <h3 className="text-success">{yourBalance}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
 }
